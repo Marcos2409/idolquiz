@@ -11,7 +11,12 @@ const WIKIDATA = 'https://www.wikidata.org/w/api.php';
 const WIKIPEDIA = 'https://en.wikipedia.org/w/api.php';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const OPENVERSE = 'https://api.openverse.org/v1/images/';
-const EXTERNAL_API = 'http://localhost:3001/images';
+const API_BASE =
+  location.hostname === 'localhost'
+    ? 'http://localhost:3001'
+    : 'https://idolquiz.onrender.com';
+
+const EXTERNAL_API = `${API_BASE}/images`;
 
 const CONFIG = {
   minimumConfidence: 70,
@@ -1472,13 +1477,17 @@ class App {
   async checkExternalProvider() {
     try {
       const response = await fetch(
-        'http://localhost:3001/health',
+        `${API_BASE}/health`,
         {
-          signal: AbortSignal.timeout(2000)
+          signal: AbortSignal.timeout(60000)
         }
       );
 
-      this.externalAvailable.set(response.ok);
+      const data = await response.json();
+
+      this.externalAvailable.set(
+        response.ok && data.available === true
+      );
 
     } catch {
       this.externalAvailable.set(false);
